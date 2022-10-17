@@ -142,3 +142,41 @@ fun main(args: Array<String>) {
         processInfo(InfoMarker("default"))
 }
 ```
+
+### 람다(lambdas)
+* 애노테이션은 람다에서도 사용할 수 있다.
+* 람다 본문이 생성되는 invoke() 메서드에 적용된다.
+```kt
+annotation class Suspendable
+
+val f = @Suspendable { Fiber.sleep(10) }
+```
+
+### 사용 지점 대상(use-site targets)
+
+```kt
+class Person(val name: String)
+```
+* `val name: String` 의 경우 생성자 파라미터와 게터가 있는 클래스 프로퍼티이다.
+* 각 요소 (필드, 게터 등) 마다 애노테이션을 붙일 수 있도록 지원한다.
+
+* 예시
+```kt
+class Example(@field:Ann val foo,    // annotate Java field
+              @get:Ann val bar,      // annotate Java getter
+              @param:Ann val quux)   // annotate Java constructor parameter
+
+```
+
+* 사용 지점 대상 전체 목록
+  * file
+  * property : 프로퍼티 자체
+  * field : 
+  * get : 프로퍼티 게터
+  * set : 프로퍼티 세터
+  * receiver : 확장함수의 매개변수
+  * param : 생성자 파라미터 (val/var 붙은 매개변수에만)
+  * setparam : 프로퍼티 세터의 파라미터를 대상 (가변 프로터피에만)
+  * delegate : 위임 객체를 저장하는 필드를 대상 (위임 프로퍼티에만)
+
+* 만약, 같은 대상에 
