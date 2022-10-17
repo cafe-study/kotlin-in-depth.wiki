@@ -1,0 +1,144 @@
+* https://kotlinlang.org/docs/annotations.html
+
+### 애너테이션
+- 커스텀 메타 데이터를 정의하고 이 메타데이러틀 소스코드상의 선언, 식, 전체 파일 등의 요소에 엮는 방법을 제공
+- 자바와 마찬가지로 애너테이션을 런타임에 접근할 수 있음
+- 애너테이션은은 메타데이터를 코드에 첨부하는 수단으로. 선언은 애너테이션 변경자를 클래스 앞에 선언한다.
+
+```kt
+// 선언
+annotation class MyAnnotation
+
+// 사용
+@MyAnnotation fun annotatedFun() { }
+```
+
+### 메타 애너테이션(mata-annotation)
+* 애너테이션 클래스에 메타 애너테이션을 추가하여 추가 속성을 지정할 수 있다.
+* [`@Target`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/)
+  * 애노테이션을 선언 가능한 요소를 지정한다.
+  * 클래스(classes), 함수(functions), 속성(properties), 표현식(expressions) 등
+
+* [`@Retention`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-retention/)
+  * 애노테이션을 컴파일된 클래스에 포함(stored)할 지 여부와 런타임에 리플렉션을 통해 접근(visible) 할 수 있을지 여부
+  * 기본값은 둘 다 true
+* [`@Repetable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/)
+  * 한 요소(클래스, 함수, 속성 등)에 애노테이션을 두 번 이상 적용 가능함을 나타냄
+* [`@MustBeDocumented`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-must-be-documented/)
+  * 애노테이션이 공개 API에 속하는지와 생성한 API문서의 클래스나 메서드 시그니처에 포함되어야 하는지를 지정한다.
+
+* 메타 애너테이션 예시)
+```kt
+@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION,
+        AnnotationTarget.TYPE_PARAMETER, AnnotationTarget.VALUE_PARAMETER,
+        AnnotationTarget.EXPRESSION)
+@Retention(AnnotationRetention.SOURCE)
+@MustBeDocumented
+annotation class Fancy
+```
+
+### 애너테이션 사용
+```kt
+@Fancy class Foo {
+    @Fancy fun baz(@Fancy foo: Int): Int {
+        return (@Fancy 1)
+    }
+}
+
+
+// 기본 생성자에 애너테이션을 추가하는 경우, 생성자 선언 후 생성자 앞에 주석을 추가해야 한다
+class Foo @Inject constructor(dependency: MyDependency) { ... }
+
+
+// 속성 접근자에도 애너테이션을 추가할 수 있다.
+class Foo {
+    var x: MyDependency? = null
+        @Inject set
+}
+```
+
+
+### 애노테이션 매개변수
+* 애노테이션 생성자 매개변수를 가질 수 있다.
+```kt
+annotation class Special(val why: String)
+
+@Special("example") class Foo {}
+```
+* 허용되는 생성자 매개변수
+  * 자바에서의 primitive types 와 같은 원시 타입 (Int, Long ...)
+  * String
+  * Enum
+  * 클래스 리터럴 (Foo:class)
+  * 다른 애노테이션
+  * 위에 열거한 타입의 배열(arrays)
+* 애노테이션 매개변수는 null 이 될 수 없다.
+* 애노테이션에서 다른 애노테이션 사용시 @ 접두사를 사용하지 않는다.
+```kt
+annotation class ReplaceWith(val expression: String)
+
+annotation class Deprecated(
+        val message: String,
+        val replaceWith: ReplaceWith = ReplaceWith(""))
+
+@Deprecated("This function is deprecated, use === instead", ReplaceWith("this === other"))
+```
+
+* 클래스를 지정해야 하는 경우 Kotlin 클래스(KClass)를 사용한다.
+* Kotlin 컴파일러는 이를 Java 클래스로 변환하여 Java 코드가 주석 및 인수에 정상적으로 액세스 할 수 있도록 한다.
+```kt
+import kotlin.reflect.KClass
+
+annotation class Ann(val arg1: KClass<*>, val arg2: KClass<out Any>)
+
+@Ann(String::class, Int::class) class MyClass
+```
+
+### 애노테이션 인스턴스
+* java 에서는 애노테이션이 인터페이스의 형태이므로, 이를 구현(implementation)하고, 인스턴스화 할 수 있었다.
+* java : Create an instance of an annotation
+* https://stackoverflow.com/questions/16299717/how-to-create-an-instance-of-an-annotation
+```java
+public @interface MyAnnotation
+{
+
+    String foo();
+
+}
+
+class MyApp
+{
+    MyAnnotation getInstanceOfAnnotation(final String foo)
+    {
+        MyAnnotation annotation = new MyAnnotation()
+        {
+            @Override
+            public String foo()
+            {
+                return foo;
+            }
+
+            @Override
+            public Class<? extends Annotation> annotationType()
+            {
+                return MyAnnotation.class;
+            }
+        };
+
+        return annotation;
+    }
+}
+```
+* 이러한 매커니즘으로, kotlin 을 사용하면 임의의 코드에서 애노테이션 클래스의 생성자를 호출하고, 인스턴스화 할 수 있다.
+```kt
+annotation class InfoMarker(val info: String)
+
+fun processInfo(marker: InfoMarker): Unit = TODO()
+
+fun main(args: Array<String>) {
+    if (args.isNotEmpty())
+        processInfo(getAnnotationReflective(args))
+    else
+        processInfo(InfoMarker("default"))
+}
+```
