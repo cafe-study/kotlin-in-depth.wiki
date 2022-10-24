@@ -210,3 +210,11 @@ Schedules[] schedules = this.getClass().getAnnotation(Schedules.class);
 * kotlin 1.6 에서 지원 (@kotlin.annotation.Repeataable)
   * https://kotlinlang.org/docs/annotations.html#repeatable-annotations
   * https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/
+
+
+### 요약
+* 코틀린에서 애노테이션을 적용할 때 사용하는 문법은 자바와 거의 같다.
+* 코틀린에서는 자바보다 더 넓은 대상에 애노테이션을 적용할 수 있다. (e.g 파일과 표현식)
+* 애노테이션 인자로 원시 타입 값, 문자열, 이넘, 클래스 참조, 다른 애노테이션 클래스의 인스턴스 등 말한 유형의 값으로 이뤄진 배열을 사용할 수 있다.
+* e.g) `@get:Rule`을 사용해 애노테이션의 사용 대상 (use targe)을 명시하면 코틀린 선언이 여러 가지 바이트코드 요소를 만들어내는 경우 정확한 부분에 애노테이션을 적용할 수 있다.
+* 매타애노테이션 (`e.g @Target`)을 사용해 대상, 애노테이션 유지 방식 등 여러 애노테이션 특성을 지정할 수 있다.
