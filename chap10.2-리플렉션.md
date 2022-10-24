@@ -96,9 +96,9 @@ fun foo(x: Int) = println(x)
 
 
 // ex2)
-// import kotlin.reflect.KFunction0
-// import kotlin.reflect.KFunction1
-import kotlin.reflect.KFunction2
+// import kotlin.reflect.KFunction0 (인자가 0이고 return type만 있는경우)
+// import kotlin.reflect.KFunction1 (인자가 1이고 return type이 있는경우)
+import kotlin.reflect.KFunction2 (인자가 2이고 return type이 있는경우)
 
 fun sum(x: Int, y: Int) = x + y
 >>> val kFunction: KFunction2<Int, Int, Int> = ::sum
@@ -108,5 +108,37 @@ fun sum(x: Int, y: Int) = x + y
 >>> kFuncation(1) // ERROR: No value passed for parameter p2
                   // invoke 메소드를 호출할때는 인자 개수나 타입이 맞지 않으면 "컴파일" 오류 발생, 따라서 type-safe 를 원한다면 invoke 사용 
 ```
+* [`KProperty`](https://github.com/JetBrains/kotlin/blob/1.7.20/libraries/stdlib/jvm/src/kotlin/reflect/KProperty.kt) 를 통해 getter 호출 방법
+   1) `#call` 메소드
+   2) `KPropertyN#get` 메소드
+     * KProperty0 : 최상위 프로퍼티로 수신 객체가 없는 경우
+     * KProperty1 : 멤버 프로퍼티는 KProperty1 인스턴스로 표혐되며, 인자기 1개인 get 메소드,
+     * KProperty2 : 인자가 2개인 경우
+```kt
+### ex1)
+var counter = 0
+
+>>> val kProperty = ::counter
+>>> kProperty.setter.call(21) // 리플렉션을 통해 setter 의 call 을 통해 21인자를 전달
+>>> println(kProperty.get())  // kProperty == KProperty0 인터페이스의 인스턴스
+21
+
+#### ex2)
+class Person(val name: String, val age: Int)
+>>> val person = Person("Alice", 29)
+>>> val memberProperty = Person::age // 멤버 프로퍼티 리터럴 접근, KProperty1 를 반환함
+>>> pringln(memberProperty.get(person))
+29
+```
+
+### 요약
+* 리플렉션 api 를 통해 실행 시점에 객체의 메소드와 프로퍼티를 열거하고 접근할 수 있다.
+* 리플렉션 api 에는 클래스(KClass), 함수(KFunction) 등 여러 종류의 선언을 표현하는 인터페이스가 들어가있다.
+* 클래스를 컴파일 시점에 알고 있다면 KClass 인스턴스를 얻기 위해 `{ClassName}::class`를 사용한다. <br>
+  하지만, 런타임 시점에 인스턴스로 부터 얻기 위해서는 `{intance name}.javaClass.kotlin` 을 사용한다.
+* KFuntion과 KProperty 인터페이스 모두 KCallable 을 확장한다. KCallable 은 제네릭 call 메소드를 제공한다.
+* KFunction0, KFunction1 등의 인터페이스는 모두 파라미터 수가 다른 함수를 표현하며, invoke 메소드를 사용하여 함수를 호출한다.
+* KProperty0 은 최상위 프로퍼티나 변수, KProperty1 은 수신 객체가 있는 프로퍼티에 접근할 때 쓰는 인터페이스다.
+  * 두 인터페이스 모두 get 메소드를 사용해 프로퍼티 값을 가져올 수 있다.
 
 
