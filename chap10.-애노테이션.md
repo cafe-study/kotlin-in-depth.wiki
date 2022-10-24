@@ -152,7 +152,7 @@ annotation class Suspendable
 val f = @Suspendable { Fiber.sleep(10) }
 ```
 
-### 사용 지점 대상(use-site targets)
+### 사용 지점 대상(Annotation use-site targets﻿)
 
 ```kt
 class Person(val name: String)
@@ -169,9 +169,9 @@ class Example(@field:Ann val foo,    // annotate Java field
 ```
 
 * 사용 지점 대상 전체 목록
-  * file
+  * file : 파일
   * property : 프로퍼티 자체
-  * field : 
+  * field : 프로퍼티를 뒷받침 하는 필드
   * get : 프로퍼티 게터
   * set : 프로퍼티 세터
   * receiver : 확장함수의 매개변수
@@ -179,4 +179,34 @@ class Example(@field:Ann val foo,    // annotate Java field
   * setparam : 프로퍼티 세터의 파라미터를 대상 (가변 프로터피에만)
   * delegate : 위임 객체를 저장하는 필드를 대상 (위임 프로퍼티에만)
 
-* 만약, 같은 대상에 
+
+### 반복 가능 어노테이션 (Repeatable annotations)
+* 이슈
+  * [java 8 repeating annotation](https://docs.oracle.com/javase/tutorial/java/annotations/repeating.html)
+```java
+import java.lang.annotation.Repeatable;
+
+@Repeatable(Schedules.class)
+public @interface Schedule {
+  String dayOfMonth() default "first";
+  String dayOfWeek() default "Mon";
+  int hour() default 12;
+}
+
+public @interface Schedules {
+    Schedule[] value();
+}
+
+
+@Schedule(dayOfMonth="last")
+@Schedule(dayOfWeek="Fri", hour="23")
+public void doPeriodicCleanup() { ... }
+
+
+Schedules[] schedules = this.getClass().getAnnotation(Schedules.class);
+```
+* kotlin 1.6 이전에는 오류 발생
+  * [`Repeatable annotations with non-SOURCE retention are not yet supported`](https://darkstart.tistory.com/289)
+* kotlin 1.6 에서 지원 (@kotlin.annotation.Repeataable)
+  * https://kotlinlang.org/docs/annotations.html#repeatable-annotations
+  * https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/
