@@ -236,7 +236,7 @@ System.out.println(person.isEmployed()); //true
 
 
 * 자바 클라이언트쪽에 프로퍼티 필드를 노출시키고 싶으면 `@JvmField` 어노테이션을 붙이면 된다. 
- * private backingField + public getter&setter 로 만들어지던 것이, @JvmField를 붙이면 public backingField + getter & setter 없음 으로 생성됨 
+ * private backingField + public getter&setter 로 만들어지던 것이,  `@JvmField`를 붙이면 public backingField + getter & setter 없음 으로 생성됨 
 
 ```kt
 class Person(@JvmField var name: String, @JvmField val age: Int)
@@ -254,7 +254,7 @@ class Person(@JvmField var name: String, @JvmField val age: Int)
   @JvmField val fullName get() = "$firstName $familyName" // ERROR
 ```
 
-* 객체의 프로퍼티에 대해 @JvmField를 적용하면 인스턴스 필드가 아닌 정적 필드를 만든다.
+* 객체의 프로퍼티에 대해 `@JvmField`를 적용하면 인스턴스 필드가 아닌 정적 필드를 만든다.
 ```kt
 object Application {
   @JvmField val name = "My Application"
@@ -268,7 +268,7 @@ public class Main {
 ```
 
 * 뒷받침하는 필드를 노출하는 다른 방법으로 lateinit 프로퍼티를 활용하는 방법이 있다.
-  * lateinit 프로퍼티에는 @JvmField를 붙일 수 없다.
+  * lateinit 프로퍼티에는 `@JvmField`를 붙일 수 없다.
 ```kt
 class Person(val firstName: String, val familyName: String) { 
   lateinit var fullName : String
