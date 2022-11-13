@@ -43,7 +43,10 @@ public class Person {
 }
 ```
 ```kt
+fun main() { 
+  ...
   person.isEmployed = false
+}
 ```
 
 ### 12.1.4 플랫폼 타입 
