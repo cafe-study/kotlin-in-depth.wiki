@@ -109,9 +109,10 @@ public class Person {
 
 ### 12.1.6 자바/코틀린 타입 맵핑 
 * 코틀린 컴파일러는 JVM 플랫폼에서 실행되도록 컴파일하는 경우, 자바 코드에 선언된 내용을 코틀린 코드에서 사용하거나 코틀린 코드에 선언된 타입을 자바 코드에서 사용할 때 서로 상응하는 타입을 변환해준다.
-* 자바 원시타입인 int, boolean은 코틀린 내장타입인 Int, Boolean에 해당함
-* 아래 표는 양방향으로 적용됨 
+  * 자바 원시타입인 int, boolean은 코틀린 내장타입인 Int, Boolean에 해당함
+  * 아래 표는 양방향으로 적용됨 
 
+### 원시/박싱 타입 맵핑 
 | 자바 타입 | 코틀린 타입  |
 | --- | --- |
 | byte/Byte | Byte |
@@ -122,9 +123,17 @@ public class Person {
 | float/Float | Float |
 | double/Double | Double |
 
+#### 컬렉션 타입 맵핑
 * 코틀린 표준 컬렉션 타입 (불변과 가변 모두) 는 java.util 패키지에 있는 상응하는 컬렉션 타입으로 맵핑된다.
 * 하지만 자바 -> 코틀린 방향으로의 맵핑은 앞에서 설명한 것처럼 플랫폼 타입을 만들어낸다. 자바 컬렉션은 불변/가변이 같은 API를 사용하기 때문이다.
   * Iterable, Collection, Set, List, ....
+
+#### 제네릭 타입 맵핑 
+* TreeNode<? extends Person> -> TreeNode<out Person>
+* TreeNode<? super Person> -> TreeNode<in Person>
+* TreeNode -> TreeNode<*>
+
+
 
 ### 12.1.7 단일 추상 메서드 인터페이스 
 * 추상 메서드가 하나뿐인 자바 인터페이스(단일 추상 메서드(SAM))가 있다면, 이 인터페이스는 기본적으로 코틀린 함수 타입처럼 동작한다.
@@ -182,8 +191,8 @@ val future = executor.submit(Callable { 1 + 2})
 ### 12.2.1 프로퍼티 접근 
 * 자바나 JVM에는 프로퍼티라는 개념이 없으므로 코틀린 프로퍼티를 자바에서 직접 접근할 수는 없다. 
 * 하지만 컴파일된 JVM 바이트코드에서는 각 프로퍼티가 접근자 메서드로 표현되기 때문에, 자바 클라이언트는 일반적인 메서드와 마찬가지로 프로퍼티에 접근할 수 있다. 
-  * 게터는 파라미터가 없는 메서드이며 게터의 반환타입은 원래 프로퍼티 타입과 같다. 게터의 이름은 프로퍼티 이름의 첫번째 글자를 대문자로 바꾼 다음, 앞에 get을 붙여 생성된다.
-  * 세터는 새로운 값에 해당하는 파라미터를 하나만 받는 메서드다. 세터의 이름은 프로퍼티 이름의 첫 번째 글자를 대문자로 바꾼 다음, 앞에 set을 붙여 생성된다.
+  * `게터`는 파라미터가 없는 메서드이며 게터의 반환타입은 원래 프로퍼티 타입과 같다. 게터의 이름은 프로퍼티 이름의 첫번째 글자를 대문자로 바꾼 다음, 앞에 get을 붙여 생성된다.
+  * `세터`는 새로운 값에 해당하는 파라미터를 하나만 받는 메서드다. 세터의 이름은 프로퍼티 이름의 첫 번째 글자를 대문자로 바꾼 다음, 앞에 set을 붙여 생성된다.
 
 
 ```kt
@@ -210,8 +219,8 @@ public class Main {
 ```
 
 * 프로퍼티 이름이 is로 시작할 경우 
-  * 게터 이름 - 프로퍼티와 같다.
-  * 세터 이름 - 맨 앞의 is를 set으로 바꾼 이름이다.
+  * `게터` 이름 - 프로퍼티와 같다.
+  * `세터` 이름 - 맨 앞의 is를 set으로 바꾼 이름이다.
 
 ```kt
 class Person(var name: String, val age:Int, var isEmployed: Boolean)
@@ -225,6 +234,58 @@ System.out.println(person.isEmployed()); //true
 
 * 오직 이름으로만 판단하고 Boolean타입과는 아무 관계가 없다 (혼동을 막기 위해 is~ 는 오직 Boolean 프로퍼티에서만 사용할 것을 강력히 권장) 
 
+
+* 자바 클라이언트쪽에 프로퍼티 필드를 노출시키고 싶으면 `@JvmField` 어노테이션을 붙이면 된다. 
+ * private backingField + public getter&setter 로 만들어지던 것이, @JvmField를 붙이면 public backingField + getter & setter 없음 으로 생성됨 
+
+```kt
+class Person(@JvmField var name: String, @JvmField val age: Int)
+```
+
+```java
+  Person person = new Person("John", 25);
+  System.out.println(person.age); // 25
+  person.name = "Harry";
+  System.out.println(person.name); / Harry
+```
+
+* 아래와 같이 기본 getter & setter가 아니라면 @JvmField를 사용할 수 없다.
+```kt
+  @JvmField val fullName get() = "$firstName $familyName" // ERROR
+```
+
+* 객체의 프로퍼티에 대해 @JvmField를 적용하면 인스턴스 필드가 아닌 정적 필드를 만든다.
+```kt
+object Application {
+  @JvmField val name = "My Application"
+```
+```java
+public class Main {
+  public static void main(String[] args) {
+    System.out.println(Application.name);
+  }
+}
+```
+
+* 뒷받침하는 필드를 노출하는 다른 방법으로 lateinit 프로퍼티를 활용하는 방법이 있다.
+  * lateinit 프로퍼티에는 @JvmField를 붙일 수 없다.
+```kt
+class Person(val firstName: String, val familyName: String) { 
+  lateinit var fullName : String
+
+  fun init() {
+    fullName = "$firstName $familyName"
+  }
+}
+```
+```java
+public class Main {
+  public static void main (String[] args) {
+    Person person = new Person("John", "Doe");
+    person.init();
+    System.out.println(person.fullName); // 필드에 직접 접근 
+    System.out.println(person.getFullName()); // 접근자 호출 
+```
 
 ### 12.2.2 파일 퍼사드와 최상위 선언 
 * 코틀린에서는 다른 선언 내부가 아니라 패키지 바로 아래에 두는 최상위 선언을 자주 사용한다. 자바에서는 일반적으로 메서드는 어떤 클래스에 속해야한다.
