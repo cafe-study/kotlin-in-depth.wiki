@@ -132,8 +132,8 @@ public class Person {
   * Iterable, Collection, Set, List, ....
 
 #### 제네릭 타입 맵핑 
-* TreeNode<? extends Person> -> TreeNode<out Person>
-* TreeNode<? super Person> -> TreeNode<in Person>
+* TreeNode<? extends Person> -> TreeNode\<out Person>
+* TreeNode<? super Person> -> TreeNode\<in Person>
 * TreeNode -> TreeNode<*>
 
 
