@@ -147,6 +147,7 @@ public interface Runnable {
 }
 ```
 
+* executor.execute() 는 Runnable 객체를 인자로 받는다.
 * 코틀린은 Runnable을 SAM 인터페이스로 판정하기 때문에 코틀린 코드에서 execute() 메서드에 람다를 넘길 수 있다.
 ```kt
 fun main() {
