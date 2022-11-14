@@ -503,3 +503,7 @@ typealias Name = String
 class Person(val firstName: Name, val familyName: Name)
 // 자바에서 Person의 정의는 Name이라는 별명을 String으로 치환한 Person 클래스로 보인다
 ```
+
+12.3 결론
+* 코틀린과 자바 코드가 서로에게 어떤 식으로 노출되는지 알아봄 
+* 노출방식 차이로 인해 문제가 발생했을 때 기본적인 해법을 알아봄
