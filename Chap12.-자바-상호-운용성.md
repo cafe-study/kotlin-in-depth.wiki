@@ -131,12 +131,6 @@ public class Person {
 * 하지만 자바 -> 코틀린 방향으로의 맵핑은 앞에서 설명한 것처럼 플랫폼 타입을 만들어낸다. 자바 컬렉션은 불변/가변이 같은 API를 사용하기 때문이다.
   * Iterable, Collection, Set, List, ....
 
-#### 제네릭 타입 맵핑 
-* TreeNode<? extends Person> -> TreeNode\<out Person>
-* TreeNode<? super Person> -> TreeNode\<in Person>
-* TreeNode -> TreeNode<*>
-
-
 
 ### 12.1.7 단일 추상 메서드 인터페이스 
 * 추상 메서드가 하나뿐인 자바 인터페이스(단일 추상 메서드(SAM))가 있다면, 이 인터페이스는 기본적으로 코틀린 함수 타입처럼 동작한다.
