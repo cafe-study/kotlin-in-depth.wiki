@@ -271,32 +271,13 @@ public class Main {
 }
 ```
 
-* 뒷받침하는 필드를 노출하는 다른 방법으로 lateinit 프로퍼티를 활용하는 방법이 있다.
-  * lateinit 프로퍼티에는 `@JvmField`를 붙일 수 없다.
-```kt
-class Person(val firstName: String, val familyName: String) { 
-  lateinit var fullName : String
-
-  fun init() {
-    fullName = "$firstName $familyName"
-  }
-}
-```
-```java
-public class Main {
-  public static void main (String[] args) {
-    Person person = new Person("John", "Doe");
-    person.init();
-    System.out.println(person.fullName); // 필드에 직접 접근 
-    System.out.println(person.getFullName()); // 접근자 호출 
-```
-
 ### 12.2.2 파일 퍼사드와 최상위 선언 
 * 코틀린에서는 다른 선언 내부가 아니라 패키지 바로 아래에 두는 최상위 선언을 자주 사용한다. 자바에서는 일반적으로 메서드는 어떤 클래스에 속해야한다.
 * 이러한 요구사항을 만족시키기 위해, 코틀린 컴파일러는 최상위 함수와 프로퍼티를 자동으로 생성된 `파일 퍼사드(file facade)`라는 클래스에 넣는다.
   * 기본적으로 퍼사드 클래스 이름은 소스코드 이름 뒤에 Kt를 덧붙인 이름이 된다.
 
 ```kt
+// util.kt
 class Person(val firstName: String, val familyName: String)
 
 val Person.fullName
